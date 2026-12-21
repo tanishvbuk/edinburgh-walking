@@ -3,70 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Old Town walk</title>
 <meta name="theme-color" content="#0b3d6e">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Old Town walk">
-<title>Old Town walk</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1622);--ink:light-dark(#13202b,#e8eef4);--soft:light-dark(#55636f,#9fb0be);--blue:light-dark(#0b5cad,#5aa6f0);--deep:#0b3d6e;--pale:light-dark(#eaf2fb,#132536);--red:#c0301a;--line:light-dark(#d5dee7,#24384b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--blue:#0b5cad;--deep:#0b3d6e;--red:#c0301a;--green:#1c8a4a;--card:#ffffff;--ink:#13202b;--soft:#55636f;--line:#d5dee7}
+body.night{--card:#0f1d2b;--ink:#e8eef4;--soft:#9fb0be;--line:#24384b;--blue:#5aa6f0}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{height:100%;margin:0}
+body{font:16px/1.5 Overpass,system-ui,sans-serif;color:var(--ink);background:#0b1622;overflow:hidden}
+#map{position:fixed;inset:0}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;gap:8px;align-items:center;background:linear-gradient(rgba(11,22,34,.85),rgba(11,22,34,0));color:#fff;pointer-events:none}
+.top>*{pointer-events:auto}
+.top h1{margin:0;font-size:16px;font-weight:800;line-height:1.1;flex:1}
+.top small{display:block;font-size:13px;font-weight:600;color:#cfe0f2}
+.chip{font:inherit;font-weight:700;font-size:14px;min-height:40px;padding:6px 10px;border-radius:999px;border:2px solid #fff;background:rgba(11,22,34,.55);color:#fff;cursor:pointer;white-space:nowrap}
+.chip.on{background:#fff;color:var(--deep)}
+.chip:focus-visible,.btn:focus-visible{outline:3px solid #5aa6f0;outline-offset:2px}
+.stop{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;font:800 14px Overpass,sans-serif;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.45);cursor:pointer;transition:transform .2s}
+.stop.h{background:var(--red)}
+.stop.done{background:var(--green)}
+.stop.cur{transform:scale(1.3);box-shadow:0 0 0 6px rgba(255,255,255,.35),0 3px 10px rgba(0,0,0,.45)}
+.me{width:26px;height:26px;position:relative}
+.me i{position:absolute;inset:4px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 8px rgba(26,115,232,.25)}
+.me b{position:absolute;left:50%;top:-14px;margin-left:-8px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:16px solid rgba(26,115,232,.9);display:none}
+.me.dir b{display:block}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(26,115,232,.5)}100%{box-shadow:0 0 0 18px rgba(26,115,232,0)}}
+.me i{animation:p 1.8s infinite}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.35);padding:10px 16px calc(14px + env(safe-area-inset-bottom));max-height:46vh;display:flex;flex-direction:column}
+#sheet.min #body{display:none}
+#grab{border:0;background:none;width:100%;padding:4px 0 8px;cursor:pointer}
+#grab span{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
+.row{display:flex;align-items:center;gap:10px}
+#num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800}
+#num.done{background:var(--green)}
+#title{margin:0;font-size:clamp(20px,5vw,26px);font-weight:800;line-height:1.1;flex:1}
+#meta{margin:2px 0 6px;color:var(--soft);font-size:14px;font-weight:600}
+#body{overflow-y:auto}
+#story p{margin:0 0 10px;max-width:68ch}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.go{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.4}
+#toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:7;background:#fff;color:#13202b;padding:8px 14px;border-radius:999px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3);display:none}
+.maplibregl-ctrl-bottom-right{bottom:46vh}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<style>
-header{background:var(--deep);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
-header h1{margin:0;font-size:20px;font-weight:800;line-height:1.1}
-header p{margin:0;font-size:13px;color:#cfe0f2}
-#map{flex:1 1 52%;min-height:220px;background:#e9e5dc}
-.pin{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0b5cad;color:#fff;font:800 14px Overpass,sans-serif;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-.pin.on{background:#c0301a;transform:scale(1.25)}
-.pin.h{background:#c0301a}
-.me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35),0 1px 4px rgba(0,0,0,.4)}
-#loc{font:inherit;font-weight:700;font-size:14px;min-height:40px;padding:6px 12px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
-#loc.on{background:#fff;color:#0b3d6e}
-#dist{font-weight:700;color:var(--blue)}
-</style>
-<header><div><h1>Old Town walk</h1><p>Mon 21 Dec · 19 stops · about 3 km</p></div><button id="loc" type="button" aria-pressed="false">Show me</button></header>
-<div id="map" role="region" aria-label="Map of the walk"></div>
-
-<style>
-#card{flex:1 1 48%;overflow-y:auto;border-top:1px solid var(--line);padding:14px max(16px,4vw) 20px}
-#card .row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-#num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
-#title{margin:0;font-size:clamp(22px,4vw,30px);font-weight:800;line-height:1.08}
-#tag{margin:2px 0 8px;color:var(--soft);font-size:14px;font-weight:600}
-#story p{margin:0 0 10px;max-width:68ch}
-#story b{font-weight:800}
-.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.nav button,.nav a{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-.nav .go{background:var(--blue);border-color:var(--blue);color:#fff}
-.nav button:disabled{opacity:.4;cursor:default}
-.nav button:focus-visible,.nav a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.small{color:var(--soft);font-size:13px;margin-top:10px}
-</style>
-<section id="card" aria-live="polite">
-<div class="row"><div id="num">H</div><h2 id="title">St Mary's Street</h2></div>
-<p id="tag">Start and finish</p>
-<p id="dist" hidden></p>
-<div id="story"><p>Tap a numbered pin on the map, or use Next to walk the route in order.</p></div>
-<div class="nav">
-<button id="prev" type="button">Previous</button>
-<button id="next" type="button">Next stop</button>
-<a id="dir" class="go" href="#">Walking directions</a>
+<div id="map" aria-label="3D map of the Old Town walk"></div>
+<div class="top">
+<h1>Old Town walk<small id="prog">0 of 19 visited</small></h1>
+<button class="chip" id="tour" type="button">Flyover</button>
+<button class="chip" id="night" type="button" aria-pressed="false">Night</button>
+<button class="chip" id="loc" type="button" aria-pressed="false">Show me</button>
 </div>
-<p class="small">Tap "Show me" for your live position (allow location when asked). When you're within about 30 m of a stop, its story opens by itself. Map © OpenStreetMap contributors.</p>
+<div id="toast" role="status"></div>
+<section id="sheet" aria-live="polite">
+<button id="grab" type="button" aria-label="Show or hide the story"><span></span></button>
+<div class="row"><div id="num">H</div><h2 id="title">St Mary's Street</h2></div>
+<p id="meta">Start and finish</p>
+<div id="body"><div id="story"></div>
+<div class="nav"><button class="btn" id="prev" type="button">Previous</button><button class="btn" id="next" type="button">Next stop</button><button class="btn" id="mark" type="button">Mark visited</button><a class="btn go" id="dir" href="#">Directions</a></div>
+</div>
 </section>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
 <script>
 {
 const S=[
@@ -93,54 +101,95 @@ const S=[
 ];
 const route=S.slice(0,17).map(x=>x.ll).concat([[55.94975,-3.19555],[55.95065,-3.19545],S[17].ll,[55.9507,-3.1966],[55.9503,-3.2000],S[18].ll,[55.9512,-3.2005],[55.9520,-3.1965],S[19].ll]);
 const back=[S[19].ll,[55.9517,-3.1913],[55.9512,-3.1903],[55.9504,-3.1893],[55.9500,-3.1878],[55.94995,-3.1860],S[0].ll];
+const LL=p=>[p[1],p[0]];
 const $=id=>document.getElementById(id);
-let cur=0,pins=[];
-const show=(i,pan=true)=>{
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let visited=get('otw-visited',{}),trail=get('otw-trail',[]),cur=0,here=null,follow=false,watch=null,touring=false,lastFix=null,heading=null;
+const dm=(a,b)=>{const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,q=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(q))};
+const brg=(a,b)=>{const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/r+360)%360};
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2500)};
+const hr=new Date().getHours()+new Date().getMinutes()/60;
+let night=get('otw-night',null);if(night===null)night=hr<8.7||hr>15.6;
+document.body.classList.toggle('night',night);
+const STY={day:'https://tiles.openfreemap.org/styles/liberty',night:'https://tiles.openfreemap.org/styles/dark'};
+const map=new maplibregl.Map({container:'map',style:night?STY.night:STY.day,center:[-3.1915,55.9497],zoom:16.2,pitch:58,bearing:-75,maxPitch:75,attributionControl:{compact:true}});
+const pad=()=>map.setPadding({top:70,bottom:Math.round(innerHeight*.42),left:0,right:0});pad();addEventListener('resize',pad);
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+const line=c=>({type:'Feature',geometry:{type:'LineString',coordinates:c.map(LL)}});
+function layers(){
+  const st=map.getStyle();
+  st.layers.filter(l=>l.type==='fill-extrusion'||l.id==='building').forEach(l=>map.removeLayer(l.id));
+  const lbl=st.layers.find(l=>l.type==='symbol')?.id;
+  map.addLayer({id:'b3d',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:14,paint:{
+    'fill-extrusion-color':night?'#1d3147':['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#e8e1d4',30,'#d6cbb8',80,'#c2b49c'],
+    'fill-extrusion-height':['coalesce',['get','render_height'],10],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.92}},lbl);
+  if(!map.getSource('route'))0;
+  map.addSource('route',{type:'geojson',data:line(route)});
+  map.addSource('back',{type:'geojson',data:line(back)});
+  map.addSource('trail',{type:'geojson',data:line(trail.length>1?trail:[S[0].ll,S[0].ll])});
+  map.addLayer({id:'route-glow',type:'line',source:'route',paint:{'line-color':night?'#5aa6f0':'#ffffff','line-width':12,'line-opacity':night?.35:.9,'line-blur':night?6:0},layout:{'line-join':'round','line-cap':'round'}});
+  map.addLayer({id:'route',type:'line',source:'route',paint:{'line-color':night?'#8cc4ff':'#0b5cad','line-width':5},layout:{'line-join':'round','line-cap':'round'}});
+  map.addLayer({id:'back',type:'line',source:'back',paint:{'line-color':night?'#8cc4ff':'#0b5cad','line-width':4,'line-dasharray':[2,2],'line-opacity':.8}});
+  map.addLayer({id:'trail',type:'line',source:'trail',paint:{'line-color':'#ffb020','line-width':6,'line-opacity':.95},layout:{'line-join':'round','line-cap':'round'}});
+}
+map.on('style.load',layers);
+const els=S.map((x,i)=>{const e=document.createElement('div');e.className='stop'+(i===0?' h':'');e.textContent=x.n;e.setAttribute('role','button');e.setAttribute('aria-label',x.t);e.addEventListener('click',ev=>{ev.stopPropagation();stopTour();show(i,true)});new maplibregl.Marker({element:e}).setLngLat(LL(x.ll)).addTo(map);return e});
+const meEl=document.createElement('div');meEl.className='me';meEl.innerHTML='<b></b><i></i>';
+const me=new maplibregl.Marker({element:meEl,rotationAlignment:'map'});
+const count=()=>{const n=S.slice(1).filter((x,i)=>visited[i+1]).length;$('prog').textContent=n+' of 19 visited';els.forEach((e,i)=>e.classList.toggle('done',i>0&&!!visited[i]))};
+function show(i,fly){
   cur=i;const x=S[i];
-  $('num').textContent=x.n;$('title').textContent=x.t;$('tag').textContent=x.g;
+  $('num').textContent=visited[i]&&i?'\u2713':x.n;$('num').classList.toggle('done',!!visited[i]&&i>0);
+  $('title').textContent=x.t;
+  let m=x.g;if(here){const d=Math.round(dm(here,x.ll));m+=' · '+(d<30?'you are here':d<1000?d+' m away':(d/1000).toFixed(1)+' km away')}
+  $('meta').textContent=m;
   const st=$('story');st.textContent='';x.s.forEach(p=>{const e=document.createElement('p');e.textContent=p;st.appendChild(e)});
   $('dir').href='https://www.google.com/maps/dir/?api=1&destination='+x.ll[0]+','+x.ll[1]+'&travelmode=walking';
   $('prev').disabled=i===0;$('next').textContent=i===S.length-1?'Back to start':'Next stop';
-  pins.forEach((p,j)=>{const el=p.getElement();if(el)el.firstChild.classList.toggle('on',j===i)});
-  if(pan&&window.mapRef)mapRef.panTo(x.ll,{animate:true});
-  $('card').scrollTop=0;
-  upd();
-};
-$('prev').addEventListener('click',()=>show(Math.max(0,cur-1)));
-$('next').addEventListener('click',()=>show(cur===S.length-1?0:cur+1));
-if(window.L){
-  const map=L.map('map',{zoomControl:true,maxZoom:19}).setView([55.9500,-3.1930],16);
-  window.mapRef=map;
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
-  L.polyline(route,{color:'#fff',weight:9,opacity:.9}).addTo(map);
-  L.polyline(route,{color:'#0b5cad',weight:5}).addTo(map);
-  L.polyline(back,{color:'#0b5cad',weight:4,dashArray:'8 8',opacity:.8}).addTo(map);
-  pins=S.map((x,i)=>L.marker(x.ll,{icon:L.divIcon({className:'',html:'<div class="pin'+(i===0?' h':'')+'">'+x.n+'</div>',iconSize:[30,30],iconAnchor:[15,15]}),title:x.t,keyboard:true}).addTo(map).on('click',()=>show(i)));
-  map.fitBounds(L.latLngBounds(S.map(x=>x.ll)),{padding:[20,20]});
-}else{$('map').textContent='The map could not load. The stories below still work.'}
-
-const dm=(a,b)=>{const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,q=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(q))};
-let me=null,acc=null,watch=null,here=null,seen={};
-const upd=()=>{const el=$('dist');if(!here){el.hidden=true;return}const m=Math.round(dm(here,S[cur].ll));el.hidden=false;el.textContent=m<30?'You are here':(m<1000?m+' m away':(m/1000).toFixed(1)+' km away')};
+  $('mark').style.display=i?'':'none';$('mark').textContent=visited[i]?'Visited \u2713':'Mark visited';
+  els.forEach((e,j)=>e.classList.toggle('cur',j===i));
+  $('sheet').classList.remove('min');$('body').scrollTop=0;
+  if(fly&&!follow){const nx=S[Math.min(i+1,S.length-1)].ll;map.flyTo({center:LL(x.ll),zoom:17.6,pitch:62,bearing:i<S.length-1?brg(x.ll,nx):map.getBearing(),duration:1800,essential:true})}
+  count();
+}
+$('prev').addEventListener('click',()=>show(Math.max(0,cur-1),true));
+$('next').addEventListener('click',()=>show(cur===S.length-1?0:cur+1,true));
+$('mark').addEventListener('click',()=>{visited[cur]=!visited[cur];put('otw-visited',visited);show(cur,false)});
+$('grab').addEventListener('click',()=>$('sheet').classList.toggle('min'));
+$('night').addEventListener('click',()=>{night=!night;put('otw-night',night);document.body.classList.toggle('night',night);$('night').classList.toggle('on',night);$('night').setAttribute('aria-pressed',night);map.setStyle(night?STY.night:STY.day,{diff:false})});
+$('night').classList.toggle('on',night);$('night').setAttribute('aria-pressed',night);
+let tt=null;
+function stopTour(){touring=false;clearTimeout(tt);$('tour').classList.remove('on');$('tour').textContent='Flyover'}
+$('tour').addEventListener('click',()=>{
+  if(touring){stopTour();return}
+  touring=true;follow=false;$('tour').classList.add('on');$('tour').textContent='Stop';
+  let i=0;const step=()=>{if(!touring)return;show(i,true);i++;if(i<S.length)tt=setTimeout(step,4200);else stopTour()};step();
+});
+map.on('dragstart',()=>{if(follow){follow=false;toast('Free look: tap "Following" to recentre')} if(touring)stopTour()});
+function fix(p){
+  const pt=[p.coords.latitude,p.coords.longitude];
+  if(lastFix&&dm(lastFix,pt)>4)heading=brg(lastFix,pt);
+  if(p.coords.heading!=null&&!isNaN(p.coords.heading)&&p.coords.speed>0.5)heading=p.coords.heading;
+  if(!lastFix||dm(lastFix,pt)>4)lastFix=pt;
+  here=pt;
+  me.setLngLat(LL(pt)).addTo(map);
+  if(heading!=null){meEl.classList.add('dir');me.setRotation(heading)}
+  if(!trail.length||dm(trail[trail.length-1],pt)>5){trail.push(pt);if(trail.length>2000)trail.shift();put('otw-trail',trail);const s=map.getSource('trail');if(s&&trail.length>1)s.setData(line(trail))}
+  if(follow)map.easeTo({center:LL(pt),bearing:heading??map.getBearing(),pitch:62,zoom:Math.max(map.getZoom(),17.4),duration:900});
+  let best=-1,bd=1e9;S.forEach((x,i)=>{const d=dm(pt,x.ll);if(d<bd){bd=d;best=i}});
+  if(bd<30&&best>0&&!visited[best]){visited[best]=true;put('otw-visited',visited);toast('Reached: '+S[best].t);if(navigator.vibrate)navigator.vibrate(120);show(best,false)}
+  else if(cur!==undefined)$('meta').textContent=S[cur].g+' · '+(()=>{const d=Math.round(dm(pt,S[cur].ll));return d<30?'you are here':d<1000?d+' m away':(d/1000).toFixed(1)+' km away'})();
+}
 $('loc').addEventListener('click',()=>{
   const b=$('loc');
-  if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;b.classList.remove('on');b.setAttribute('aria-pressed','false');b.textContent='Show me';return}
-  if(!navigator.geolocation){b.textContent='No GPS';return}
-  b.textContent='Finding…';
-  watch=navigator.geolocation.watchPosition(p=>{
-    here=[p.coords.latitude,p.coords.longitude];b.classList.add('on');b.setAttribute('aria-pressed','true');b.textContent='Following';
-    if(window.L&&window.mapRef){
-      if(!me){me=L.marker(here,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:1000}).addTo(mapRef);acc=L.circle(here,{radius:p.coords.accuracy,color:'#1a73e8',weight:1,fillOpacity:.12}).addTo(mapRef);mapRef.setView(here,Math.max(mapRef.getZoom(),17))}
-      else{me.setLatLng(here);acc.setLatLng(here).setRadius(p.coords.accuracy)}
-    }
-    let best=-1,bd=1e9;S.forEach((x,i)=>{const d=dm(here,x.ll);if(d<bd){bd=d;best=i}});
-    if(bd<30&&best!==cur&&!seen[best]){seen[best]=1;show(best)}
-    upd();
-  },e=>{b.textContent=e.code===1?'Location off':'No signal';watch&&navigator.geolocation.clearWatch(watch);watch=null;b.classList.remove('on')},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+  if(watch!==null&&follow){navigator.geolocation.clearWatch(watch);watch=null;follow=false;b.classList.remove('on');b.textContent='Show me';b.setAttribute('aria-pressed','false');return}
+  if(watch!==null){follow=true;b.textContent='Following';if(here)map.easeTo({center:LL(here),zoom:17.4,pitch:62,duration:800});return}
+  if(!navigator.geolocation){toast('No GPS on this device');return}
+  stopTour();b.textContent='Finding you…';
+  watch=navigator.geolocation.watchPosition(p=>{if(!follow){follow=true;b.classList.add('on');b.setAttribute('aria-pressed','true');b.textContent='Following'}fix(p)},e=>{toast(e.code===1?'Location is blocked: allow it in settings':'Can\u2019t get a GPS signal');b.textContent='Show me';b.classList.remove('on');if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;follow=false},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
 });
-
 show(0,false);
-
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
