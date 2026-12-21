@@ -32,7 +32,7 @@ body{font:16px/1.5 Overpass,system-ui,sans-serif;color:var(--ink);background:#0b
 .stop{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font:800 13px Overpass,sans-serif;display:grid;place-items:center;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.4);cursor:pointer;transition:transform .2s}
 .stop.h{background:var(--red)}.stop.done{background:var(--green)}
 .stop.cur{transform:scale(1.35);box-shadow:0 0 0 6px rgba(255,255,255,.35),0 3px 10px rgba(0,0,0,.4)}
-.me{width:26px;height:26px;position:relative}
+.me{width:30px;height:30px;position:relative}
 .me i{position:absolute;inset:4px;border-radius:50%;background:#1a73e8;border:3px solid #fff;animation:p 1.8s infinite}
 .me b{position:absolute;left:50%;top:-16px;margin-left:-9px;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:18px solid rgba(26,115,232,.85);display:none}
 .me.dir b{display:block}
@@ -146,7 +146,7 @@ function layers(){
 map.on('style.load',layers);
 const els=S.map((x,i)=>{const e=document.createElement('div');e.className='stop'+(i===0?' h':'');e.textContent=x.n;e.setAttribute('role','button');e.setAttribute('aria-label',x.t);e.addEventListener('click',ev=>{ev.stopPropagation();stopTour();openIdx=i;show(i,true);openS(true)});new maplibregl.Marker({element:e}).setLngLat(LL(x.ll)).addTo(map);return e});
 const meEl=document.createElement('div');meEl.className='me';meEl.innerHTML='<b></b><i></i>';
-const me=new maplibregl.Marker({element:meEl,rotationAlignment:'map'});
+const me=new maplibregl.Marker({element:meEl,rotationAlignment:'map',pitchAlignment:'viewport'});
 const count=()=>{const n=S.slice(1).filter((x,i)=>visited[i+1]).length;$('pc').textContent=n+'/19';$('pb').style.width=(n/19*100)+'%';els.forEach((e,i)=>e.classList.toggle('done',i>0&&!!visited[i]))};
 function show(i,fly){
   cur=i;const x=S[i];
