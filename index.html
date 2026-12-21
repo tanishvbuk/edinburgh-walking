@@ -64,11 +64,15 @@ body{font:16px/1.5 Overpass,system-ui,sans-serif;color:var(--ink);background:#0b
 .maplibregl-ctrl-bottom-right{display:none}
 .maplibregl-ctrl-bottom-left{bottom:calc(84px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tabs{position:fixed;z-index:5;top:calc(54px + env(safe-area-inset-top));left:12px;border-radius:999px;padding:3px;display:flex;gap:2px}
+.tabs a{font-weight:800;font-size:13px;text-decoration:none;color:var(--ink);padding:6px 12px;border-radius:999px}
+.tabs a[aria-current]{background:var(--blue);color:#fff}
 </style>
 </head>
 <body>
 <div id="map" aria-label="3D map of the Old Town walk"></div>
 <div id="prog" class="g" role="status"><span id="pc">0/19</span><i><b id="pb"></b></i></div>
+<nav class="tabs g" aria-label="Pages"><a href="index.html" aria-current="page">Old Town</a><a href="tour.html">Highlands</a></nav>
 <div id="fab">
 <button class="ic g" id="loc" type="button" aria-pressed="false" aria-label="Follow my location"><svg viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg></button>
 <button class="ic g" id="tour" type="button" aria-pressed="false" aria-label="Flyover of the route"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button>
@@ -147,7 +151,7 @@ map.on('style.load',layers);
 const els=S.map((x,i)=>{const e=document.createElement('div');e.className='stop'+(i===0?' h':'');e.textContent=x.n;e.setAttribute('role','button');e.setAttribute('aria-label',x.t);e.addEventListener('click',ev=>{ev.stopPropagation();stopTour();openIdx=i;show(i,true);openS(true)});new maplibregl.Marker({element:e}).setLngLat(LL(x.ll)).addTo(map);return e});
 const meEl=document.createElement('div');meEl.className='me';meEl.innerHTML='<b></b><i></i>';
 const me=new maplibregl.Marker({element:meEl,rotationAlignment:'map',pitchAlignment:'viewport'});
-const count=()=>{const n=S.slice(1).filter((x,i)=>visited[i+1]).length;$('pc').textContent=n+'/19';$('pb').style.width=(n/19*100)+'%';els.forEach((e,i)=>e.classList.toggle('done',i>0&&!!visited[i]))};
+const count=()=>{const n=S.slice(1).filter((x,i)=>visited[i+1]).length;$('pc').textContent=n+'/'+(S.length-1);$('pb').style.width=(n/(S.length-1)*100)+'%';els.forEach((e,i)=>e.classList.toggle('done',i>0&&!!visited[i]))};
 function show(i,fly){
   cur=i;const x=S[i];
   $('num').textContent=visited[i]&&i?'\u2713':x.n;$('num').classList.toggle('done',!!visited[i]&&i>0);
