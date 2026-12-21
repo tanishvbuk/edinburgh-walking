@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3d6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scotland 101">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Scotland 101</title>
+<style>
+:root{--blue:#0b5cad;--ink:#13202b;--soft:#55636f;--line:rgba(19,32,43,.12);--bg:#f3f6f9;--card:#fff}
+body.night{--blue:#5aa6f0;--ink:#e8eef4;--soft:#9fb0be;--line:rgba(255,255,255,.14);--bg:#0b1622;--card:#132433}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line)}
+.tabs{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.tabs a{font-weight:800;font-size:13px;text-decoration:none;color:var(--ink);padding:6px 12px;border-radius:999px}
+.tabs a[aria-current]{background:var(--blue);color:#fff}
+nav.jump{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+nav.jump::-webkit-scrollbar{display:none}
+nav.jump a{flex:none;font-size:13px;font-weight:700;color:var(--blue);text-decoration:none;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+main{max-width:680px;margin:0 auto;padding:8px 14px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:28px;line-height:1.2;margin:18px 0 4px}
+.lead{color:var(--soft);margin:0 0 8px}
+h2{font-size:20px;margin:28px 0 10px;scroll-margin-top:110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 10px}
+.card p{margin:0 0 8px}.card p:last-child{margin:0}
+dl{margin:0}
+.term{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin:0 0 8px}
+dt{font-weight:800;font-size:17px}
+dt small{font-weight:600;color:var(--soft);font-size:13px;margin-left:6px}
+dd{margin:2px 0 0;color:var(--ink)}
+dd i{color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.grid .term{margin:0}
+input{width:100%;font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin:0 0 10px}
+.facts{display:block}.facts span{display:block;margin:0 0 12px}.facts span:last-child{margin:0}
+.facts b{display:block;color:var(--blue);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<nav class="tabs" aria-label="Pages"><a href="index.html">Old Town</a><a href="tour.html">Highlands</a><a href="guide.html" aria-current="page">Scotland 101</a></nav>
+<nav class="jump" aria-label="Sections"><a href="#basics">Basics</a><a href="#words">Landscape words</a><a href="#names">Place names</a><a href="#talk">Everyday Scots</a><a href="#culture">Clans &amp; kilts</a><a href="#food">Food</a><a href="#xmas">Christmas</a><a href="#money">Money &amp; tips</a></nav>
+</header>
+<main>
+<h1>Scotland 101</h1>
+<p class="lead">The basics, the words you'll hear, and what the names on the signs mean.</p>
+
+<h2 id="basics">Basics</h2>
+<div class="card"><div class="facts">
+<b>Country</b><span>One of the four nations of the United Kingdom, with its own parliament at Holyrood in Edinburgh since 1999. About 5.4 million people.</span>
+<b>Capital</b><span>Edinburgh. The biggest city is Glasgow, about an hour west.</span>
+<b>Flag</b><span>The Saltire: a white diagonal cross on blue, Saint Andrew's cross. Possibly the oldest national flag still in use.</span>
+<b>Patron saint</b><span>Saint Andrew. St Andrew's Day is 30 November.</span>
+<b>National animal</b><span>The unicorn. Look for it on the Mercat Cross and on gates and coats of arms all over the Old Town.</span>
+<b>National flower</b><span>The thistle. Legend says a barefoot Viking stepped on one during a night raid, yelled, and woke the Scots.</span>
+<b>Languages</b><span>English everywhere. Scots, a sister language of English, is in everyday speech. Scottish Gaelic is spoken mainly in the Highlands and Islands, which is why Highland road signs are in two languages.</span>
+<b>Lowlands / Highlands</b><span>The Highland Boundary Fault splits them. The Lowlands (Edinburgh, Glasgow) are flatter and more populated. The Highlands are mountains, glens and lochs, and were Gaelic-speaking clan country.</span>
+<b>Daylight</b><span>In late December the sun rises around 8:40am and sets around 3:40pm in Edinburgh.</span>
+</div></div>
+
+<h2 id="words">Landscape words</h2>
+<input id="q" type="search" placeholder="Search words…" aria-label="Search the word lists">
+<dl class="list">
+<div class="term"><dt>Loch <small>lokh</small></dt><dd>A lake or a sea inlet. Say the "ch" from the back of the throat, like clearing it gently, not "lock". There is only one "lake" in Scotland: the Lake of Menteith.</dd></div>
+<div class="term"><dt>Lochan</dt><dd>A small loch, like a pond up in the hills.</dd></div>
+<div class="term"><dt>Sea loch</dt><dd>A long loch open to the sea, with salt water and tides. Loch Linnhe at Fort William is one.</dd></div>
+<div class="term"><dt>Glen</dt><dd>A long, narrow, steep-sided valley, usually with a river in it. <i>Glencoe, Glen Nevis.</i></dd></div>
+<div class="term"><dt>Strath</dt><dd>A wide, flat-bottomed valley. Bigger and gentler than a glen. <i>Strathspey.</i></dd></div>
+<div class="term"><dt>Moor</dt><dd>High, open, treeless ground covered in heather, grass and bog. Wet, windy and wild. <i>Rannoch Moor.</i></dd></div>
+<div class="term"><dt>Bog / peat</dt><dd>Waterlogged ground. Peat is dead plant matter that has built up in bogs over thousands of years. It was dried and burned as fuel, gives whisky its smoky taste, and turns the lochs brown.</dd></div>
+<div class="term"><dt>Ben</dt><dd>A mountain, from the Gaelic beinn. <i>Ben Nevis, Ben Lomond.</i></dd></div>
+<div class="term"><dt>Munro</dt><dd>A Scottish mountain over 3,000 feet (914 m). There are 282. Climbing all of them is called "Munro bagging".</dd></div>
+<div class="term"><dt>Corrie</dt><dd>A bowl-shaped hollow scooped out of a mountainside by a glacier.</dd></div>
+<div class="term"><dt>Bealach</dt><dd>A mountain pass, the low point between two peaks.</dd></div>
+<div class="term"><dt>Burn</dt><dd>A stream or small river.</dd></div>
+<div class="term"><dt>Brae</dt><dd>A hillside or a steep slope. Also in street names.</dd></div>
+<div class="term"><dt>Firth</dt><dd>A wide river mouth meeting the sea. <i>Firth of Forth, which the bridges cross.</i></dd></div>
+<div class="term"><dt>Kyle</dt><dd>A narrow sea channel. <i>Kyle of Lochalsh.</i></dd></div>
+<div class="term"><dt>Cairn</dt><dd>A pile of stones built by people as a marker, on a summit or as a memorial. Walkers add a stone as they pass.</dd></div>
+<div class="term"><dt>Croft</dt><dd>A small rented farm in the Highlands, often with a cottage.</dd></div>
+<div class="term"><dt>Bothy</dt><dd>A basic, free, unlocked mountain shelter that anyone can sleep in.</dd></div>
+<div class="term"><dt>Haar</dt><dd>A cold sea fog that rolls in off the North Sea over Edinburgh.</dd></div>
+<div class="term"><dt>Heather</dt><dd>The low purple-brown shrub that covers the moors. It's purple in late summer and brown in winter.</dd></div>
+<div class="term"><dt>Highland cow / "coo"</dt><dd>The shaggy ginger cattle with long horns. A group of them is called a fold.</dd></div>
+<div class="term"><dt>Close / wynd / vennel / pend</dt><dd>Old Town alleyways. A close leads into a courtyard, a wynd is wide enough for a cart, a vennel is a narrow lane, and a pend is a covered passage through a building.</dd></div>
+<div class="term"><dt>Kirk</dt><dd>A church. <i>The Kirk is the Church of Scotland.</i></dd></div>
+</dl>
+
+<h2 id="names">Decode the place names</h2>
+<div class="card"><p>Most Highland names are Gaelic descriptions of the land. Learn a few pieces and you can read the road signs.</p></div>
+<div class="grid list">
+<div class="term"><dt>Inver- / Aber-</dt><dd>River mouth. <i>Inverness, Aberdeen</i></dd></div>
+<div class="term"><dt>Dun-</dt><dd>Fort. <i>Dundee, Dunkeld</i></dd></div>
+<div class="term"><dt>Kil-</dt><dd>Church or cell. <i>Kilmarnock</i></dd></div>
+<div class="term"><dt>Bal-</dt><dd>Farm or village. <i>Balmoral</i></dd></div>
+<div class="term"><dt>Kin- / Ken-</dt><dd>Head of. <i>Kinlochleven: head of Loch Leven</i></dd></div>
+<div class="term"><dt>Drum-</dt><dd>Ridge. <i>Drumochter</i></dd></div>
+<div class="term"><dt>Ach- / Auch-</dt><dd>Field. <i>Auchterarder</i></dd></div>
+<div class="term"><dt>Strath-</dt><dd>Wide valley. <i>Strathyre</i></dd></div>
+<div class="term"><dt>Mòr / Beag</dt><dd>Big / small. <i>Buachaille Etive Mòr</i></dd></div>
+<div class="term"><dt>Dubh</dt><dd>Black, dark. <i>Aonach Dubh</i></dd></div>
+<div class="term"><dt>Ruadh / Glas</dt><dd>Red / grey-green</dd></div>
+<div class="term"><dt>Fada</dt><dd>Long. <i>Beinn Fhada</i></dd></div>
+</div>
+
+<h2 id="talk">Everyday Scots</h2>
+<dl class="list">
+<div class="term"><dt>Wee</dt><dd>Small. Used for everything: "a wee minute", "a wee cup of tea".</dd></div>
+<div class="term"><dt>Aye / naw</dt><dd>Yes / no.</dd></div>
+<div class="term"><dt>Ken</dt><dd>Know. "D'ye ken?" means "Do you know?"</dd></div>
+<div class="term"><dt>Bonnie</dt><dd>Pretty, beautiful.</dd></div>
+<div class="term"><dt>Braw</dt><dd>Great, excellent. "That's braw."</dd></div>
+<div class="term"><dt>Dreich <small>dreekh</small></dt><dd>Grey, damp, dull weather. You'll probably need this one.</dd></div>
+<div class="term"><dt>Baltic</dt><dd>Freezing cold.</dd></div>
+<div class="term"><dt>Peely-wally</dt><dd>Pale, looking a bit unwell.</dd></div>
+<div class="term"><dt>Scran</dt><dd>Food.</dd></div>
+<div class="term"><dt>Piece</dt><dd>A sandwich, a packed snack. "Did you bring your piece?"</dd></div>
+<div class="term"><dt>Messages</dt><dd>The shopping, groceries.</dd></div>
+<div class="term"><dt>Outwith</dt><dd>Outside of. "Outwith opening hours."</dd></div>
+<div class="term"><dt>Wean / bairn</dt><dd>Child. Wean in the west, bairn in the east.</dd></div>
+<div class="term"><dt>Lassie / laddie</dt><dd>Girl / boy.</dd></div>
+<div class="term"><dt>Haud yer wheesht</dt><dd>Be quiet!</dd></div>
+<div class="term"><dt>How's it gaun?</dt><dd>How's it going?</dd></div>
+<div class="term"><dt>Sassenach</dt><dd>An English person. Usually joking, now.</dd></div>
+<div class="term"><dt>Ceud mìle fàilte <small>kyut mee-luh fahl-chuh</small></dt><dd>Gaelic: "a hundred thousand welcomes". You'll see it on signs.</dd></div>
+<div class="term"><dt>Slàinte mhath <small>slahn-juh vah</small></dt><dd>Gaelic: "good health", the Scottish "cheers".</dd></div>
+<div class="term"><dt>Ceilidh <small>kay-lee</small></dt><dd>A party with traditional music and group dancing.</dd></div>
+</dl>
+
+<h2 id="culture">Clans, tartan and kilts</h2>
+<div class="card">
+<p><b>Clans</b> were Highland family groups, led by a chief and bound by kinship and loyalty. "Mac" means "son of": MacDonald, son of Donald. Rivalries such as MacDonald against Campbell lasted for centuries, which is why the Glencoe massacre still stings.</p>
+<p><b>Tartan</b> is the checked woollen cloth. Each pattern is called a sett, and most clans now have their own. Many of the clan setts were formalised in the 1800s, long after the clans' heyday.</p>
+<p><b>The kilt</b> began as the "great kilt", one huge piece of tartan wrapped round the body and belted, which doubled as a blanket. The short kilt came in the 1700s. The pouch at the front is a sporran, because a kilt has no pockets. After the Jacobite defeat at Culloden in 1746, wearing tartan was banned for nearly 40 years.</p>
+<p><b>The Jacobites</b> were the supporters of the exiled Stuart kings. Their last rising, led by Bonnie Prince Charlie, ended at Culloden near Inverness, the last pitched battle fought on British soil. It led to the break-up of the clan system.</p>
+<p><b>Bagpipes</b> are the Great Highland bagpipe, played at weddings, funerals and on the Royal Mile. The drone is the constant hum underneath the tune.</p>
+</div>
+
+<h2 id="food">Food and drink</h2>
+<dl class="list">
+<div class="term"><dt>Haggis</dt><dd>The national dish, a savoury spiced pudding with oats and onion. Vegetarian haggis made with lentils, beans and oats is widely available, including in supermarkets. Served with "neeps and tatties": mashed swede and potatoes.</dd></div>
+<div class="term"><dt>Porridge</dt><dd>Oats cooked with water or milk. Traditionally eaten with salt.</dd></div>
+<div class="term"><dt>Tattie scone</dt><dd>A thin potato flatbread, often fried as part of a Scottish breakfast.</dd></div>
+<div class="term"><dt>Shortbread</dt><dd>A rich butter biscuit. A good gift to take home.</dd></div>
+<div class="term"><dt>Tablet</dt><dd>Very sweet, crumbly sugar fudge.</dd></div>
+<div class="term"><dt>Cranachan</dt><dd>A dessert of cream, raspberries, toasted oats, honey and whisky.</dd></div>
+<div class="term"><dt>Irn-Bru</dt><dd>Bright orange fizzy drink, "Scotland's other national drink".</dd></div>
+<div class="term"><dt>Whisky</dt><dd>Spelled without an "e" in Scotland. The name comes from the Gaelic uisge beatha, "water of life". Scotch has to be aged at least 3 years in Scotland.</dd></div>
+</dl>
+
+<h2 id="xmas">Christmas and Hogmanay</h2>
+<div class="card">
+<p>For about 400 years Christmas was barely celebrated in Scotland. After the Protestant Reformation the Kirk saw it as a Catholic festival, and in 1640 the Scottish parliament banned the Yule holiday. Many Scots worked on Christmas Day well into the 20th century. It only became a public holiday in 1958.</p>
+<p>The big traditional celebration is <b>Hogmanay</b>, New Year's Eve. "First-footing" means being the first visitor of the new year, ideally a tall dark-haired man bringing coal, shortbread or whisky for luck. Everyone sings "Auld Lang Syne", from Robert Burns' poem.</p>
+<p>On the trip: almost everything is closed on 25 December, including most shops, attractions and trains. Boxing Day (26 December) is a public holiday, but trains run and many shops open.</p>
+</div>
+
+<h2 id="money">Money and handy tips</h2>
+<div class="card">
+<p><b>Banknotes:</b> three Scottish banks print their own pounds (Bank of Scotland, Royal Bank of Scotland and Clydesdale Bank). They are the same pound sterling but look different. Shops in England sometimes hesitate to take them, so spend them here or pay by card. Cards and phone payments work almost everywhere.</p>
+<p><b>Tipping:</b> about 10% in restaurants if service isn't already included. On the Rabbie's tour, tipping the driver-guide is optional; a few pounds each at the end is common if you enjoyed it.</p>
+<p><b>Tap water</b> in Scotland is very good, so refill bottles.</p>
+<p><b>Emergency:</b> dial 999 (or 112). For something urgent but not an emergency, call 111 for NHS 24 or 101 for the police.</p>
+</div>
+</main>
+<script>
+try{const n=JSON.parse(localStorage.getItem('otw-night'));const h=new Date().getHours()+new Date().getMinutes()/60;document.body.classList.toggle('night',n===null?(h<8.7||h>15.6):!!n)}catch(e){}
+const q=document.getElementById('q');
+q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();document.querySelectorAll('.list .term').forEach(e=>{e.hidden=!!v&&!e.textContent.toLowerCase().includes(v)})});
+</script>
+</body>
+</html>
