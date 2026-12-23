@@ -15,8 +15,8 @@ body.night{--blue:#5aa6f0;--ink:#e8eef4;--soft:#9fb0be;--line:rgba(255,255,255,.
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.55 system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);-webkit-tap-highlight-color:transparent}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line)}
-.tabs{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
-.tabs a{font-weight:800;font-size:13px;text-decoration:none;color:var(--ink);padding:6px 12px;border-radius:999px}
+.tabs{max-width:100%;overflow-x:auto;scrollbar-width:none;display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.tabs a{flex:none;white-space:nowrap;font-weight:800;font-size:13px;text-decoration:none;color:var(--ink);padding:6px 12px;border-radius:999px}
 .tabs a[aria-current]{background:var(--blue);color:#fff}
 nav.jump{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
 nav.jump::-webkit-scrollbar{display:none}
@@ -42,7 +42,7 @@ input{width:100%;font:inherit;padding:10px 14px;border-radius:12px;border:1px so
 </head>
 <body>
 <header>
-<nav class="tabs" aria-label="Pages"><a href="trip.html">Trip</a><a href="index.html">Old Town</a><a href="tour.html">Highlands</a><a href="guide.html" aria-current="page">Guide</a></nav>
+<nav class="tabs" aria-label="Pages"><a href="trip.html">Trip</a><a href="wed.html">Wed 23</a><a href="index.html">Old Town</a><a href="tour.html">Highlands</a><a href="guide.html" aria-current="page">Guide</a></nav>
 <nav class="jump" aria-label="Sections"><a href="#basics">Basics</a><a href="#words">Landscape words</a><a href="#names">Place names</a><a href="#talk">Everyday Scots</a><a href="#culture">Clans &amp; kilts</a><a href="#food">Food</a><a href="#xmas">Christmas</a><a href="#money">Money &amp; tips</a></nav>
 </header>
 <main>
@@ -168,6 +168,7 @@ input{width:100%;font:inherit;padding:10px 14px;border-radius:12px;border:1px so
 </div>
 </main>
 <script>
+{const n=document.querySelector('.tabs'),a=n.querySelector('[aria-current]');n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.offsetWidth/2}
 try{const n=JSON.parse(localStorage.getItem('otw-night'));const h=new Date().getHours()+new Date().getMinutes()/60;document.body.classList.toggle('night',n===null?(h<8.7||h>15.6):!!n)}catch(e){}
 const q=document.getElementById('q');
 q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();document.querySelectorAll('.list .term').forEach(e=>{e.hidden=!!v&&!e.textContent.toLowerCase().includes(v)})});

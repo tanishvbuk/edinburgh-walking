@@ -69,7 +69,7 @@ body{font:16px/1.5 Overpass,system-ui,sans-serif;color:var(--ink);background:#0b
 .maplibregl-ctrl-bottom-right{display:none}
 .maplibregl-ctrl-bottom-left{bottom:calc(84px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.tabs{position:fixed;z-index:5;top:calc(54px + env(safe-area-inset-top));left:12px;border-radius:999px;padding:3px;display:flex;gap:2px}
+.tabs{position:fixed;z-index:5;top:calc(54px + env(safe-area-inset-top));left:12px;border-radius:999px;padding:3px;display:flex;gap:2px;max-width:calc(100vw - 84px);overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs a{flex:none;white-space:nowrap}
 .tabs a{font-weight:800;font-size:13px;text-decoration:none;color:var(--ink);padding:6px 12px;border-radius:999px}
 .tabs a[aria-current]{background:var(--blue);color:#fff}
 </style>
@@ -77,7 +77,7 @@ body{font:16px/1.5 Overpass,system-ui,sans-serif;color:var(--ink);background:#0b
 <body>
 <div id="map" aria-label="3D map of the Old Town walk"></div>
 <div id="prog" class="g" role="status"><span id="pc">0/19</span><i><b id="pb"></b></i></div>
-<nav class="tabs g" aria-label="Pages"><a href="trip.html">Trip</a><a href="index.html" aria-current="page">Old Town</a><a href="tour.html">Highlands</a><a href="guide.html">Guide</a></nav>
+<nav class="tabs g" aria-label="Pages"><a href="trip.html">Trip</a><a href="wed.html">Wed 23</a><a href="index.html" aria-current="page">Old Town</a><a href="tour.html">Highlands</a><a href="guide.html">Guide</a></nav>
 <div id="fab">
 <button class="ic g" id="loc" type="button" aria-pressed="false" aria-label="Follow my location"><svg viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg></button>
 <button class="ic g" id="tour" type="button" aria-pressed="false" aria-label="Flyover of the route"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button>
@@ -95,6 +95,7 @@ body{font:16px/1.5 Overpass,system-ui,sans-serif;color:var(--ink);background:#0b
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
 <script>
+{const n=document.querySelector('.tabs'),a=n.querySelector('[aria-current]');n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.offsetWidth/2}
 {
 const S=[
 {n:'H',t:"St Mary's Street",g:'Start and finish',ll:[55.9498101,-3.183917],s:["You're standing near the old Netherbow Port, the main gate in Edinburgh's city wall. Look for the brass cobbles in the road at the World's End crossroads that mark where it stood.","The pub on the corner is called The World's End because, for people who lived inside the walls, the city really did end here."]},
