@@ -259,7 +259,7 @@ function startGPS(){
 $('loc').addEventListener('click',()=>{stopTour();if(watch===null){startGPS();return}follow=!follow||!$('loc').classList.contains('on');$('loc').classList.toggle('on',follow);$('loc').setAttribute('aria-pressed',follow);if(follow&&here)map.easeTo({center:LL(here),zoom:11,pitch:50,bearing:heading??map.getBearing(),duration:800})});
 startGPS();awake();
 show(0,false);pill();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let re=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!re){re=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})}
 }
 </script>
 </body>

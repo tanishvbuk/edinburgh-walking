@@ -172,6 +172,7 @@ input{width:100%;font:inherit;padding:10px 14px;border-radius:12px;border:1px so
 try{const n=JSON.parse(localStorage.getItem('otw-night'));const h=new Date().getHours()+new Date().getMinutes()/60;document.body.classList.toggle('night',n===null?(h<8.7||h>15.6):!!n)}catch(e){}
 const q=document.getElementById('q');
 q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();document.querySelectorAll('.list .term').forEach(e=>{e.hidden=!!v&&!e.textContent.toLowerCase().includes(v)})});
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let re=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!re){re=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})}
 </script>
 </body>
 </html>

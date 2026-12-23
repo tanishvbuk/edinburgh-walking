@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>{const d=new Date();if(location.pathname.endsWith('/')&&d.getFullYear()===2026&&d.getMonth()===11&&d.getDate()>=23&&d.getDate()<=27)location.replace(d.getDate()===23?'wed.html':'trip.html')}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Old Town walk</title>
@@ -221,7 +222,7 @@ function startGPS(){
 $('loc').addEventListener('click',()=>{stopTour();if(watch===null){startGPS();return}follow=!follow||!$('loc').classList.contains('on');$('loc').classList.toggle('on',follow);$('loc').setAttribute('aria-pressed',follow);if(follow&&here)map.easeTo({center:LL(here),zoom:17.4,pitch:62,bearing:heading??map.getBearing(),duration:800})});
 startGPS();
 show(0,false);pill();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let re=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!re){re=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})}
 }
 </script>
 </body>
