@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Canongate</title>
+<meta name="theme-color" content="#0b3d6e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Canongate">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0b5cad;--deep:#0b3d6e;--red:#c0301a;--green:#1c8a4a;--glass:rgba(255,255,255,.82);--ink:#13202b;--soft:#55636f;--line:rgba(19,32,43,.12)}
+body.night{--glass:rgba(15,29,43,.8);--ink:#e8eef4;--soft:#9fb0be;--line:rgba(255,255,255,.14);--blue:#5aa6f0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font:16px/1.5 Overpass,system-ui,sans-serif;color:var(--ink);background:#0b1622;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#map{position:fixed;inset:0}
+.g{background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 22px rgba(0,0,0,.22)}
+#prog{position:fixed;z-index:5;top:calc(10px + env(safe-area-inset-top));left:12px;border-radius:999px;padding:7px 14px 6px;font-weight:800;font-size:14px;display:flex;gap:8px;align-items:center}
+#prog i{display:block;width:70px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+#prog i b{display:block;height:100%;width:0;background:var(--green);transition:width .4s}
+#fab{position:fixed;z-index:5;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px}
+.ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;cursor:pointer;padding:0}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.on{background:var(--blue);color:#fff;border-color:transparent}
+.ic:focus-visible,#pill:focus-visible,.btn:focus-visible{outline:3px solid #5aa6f0;outline-offset:2px}
+.stop{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font:800 13px Overpass,sans-serif;display:grid;place-items:center;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.4);cursor:pointer;transition:transform .2s}
+.stop.h{background:var(--red)}.stop.done{background:var(--green)}
+.stop.cur{transform:scale(1.35);box-shadow:0 0 0 6px rgba(255,255,255,.35),0 3px 10px rgba(0,0,0,.4)}
+.me{width:30px;height:30px;position:relative}
+.me i{position:absolute;inset:4px;border-radius:50%;background:#1a73e8;border:3px solid #fff;animation:p 1.8s infinite}
+.me b{position:absolute;left:50%;top:-16px;margin-left:-9px;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:18px solid rgba(26,115,232,.85);display:none}
+.me.dir b{display:block}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(26,115,232,.55)}100%{box-shadow:0 0 0 20px rgba(26,115,232,0)}}
+#pill{position:fixed;z-index:5;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));margin:0 auto;max-width:520px;border-radius:22px;padding:10px 12px;display:flex;gap:12px;align-items:center;cursor:pointer;font:inherit;text-align:left}
+#pn{flex:none;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800}
+#pn.done{background:var(--green)}
+#pt{flex:1;line-height:1.2}
+#pt b{display:block;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pt span{font-size:13px;color:var(--soft);font-weight:600}
+#pd{flex:none;font-weight:800;font-size:15px;color:var(--blue);display:flex;align-items:center;gap:4px}
+#pd svg{width:18px;height:18px;fill:currentColor;transition:transform .3s}
+#sheet{position:fixed;z-index:6;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));margin:0 auto;max-width:560px;max-height:62vh;border-radius:24px;padding:16px 16px 14px;display:flex;flex-direction:column;transform:translateY(115%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#sheet.open{transform:none}
+.row{display:flex;align-items:center;gap:10px}
+#num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800}
+#num.done{background:var(--green)}
+#title{margin:0;font-size:clamp(20px,5vw,24px);font-weight:800;line-height:1.1;flex:1}
+#close{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--line);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+#close svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
+#meta{margin:4px 0 8px;color:var(--soft);font-size:14px;font-weight:600}
+#body{overflow-y:auto}
+#story p{margin:0 0 10px;max-width:68ch}
+.ph{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 12px;padding:0 16px;scrollbar-width:none}.ph::-webkit-scrollbar{display:none}
+.ph figure{flex:0 0 88%;margin:0;scroll-snap-align:start}.ph figure:only-child{flex-basis:100%}
+.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 18%;border-radius:14px;background:var(--line)}
+.ph figcaption{font-size:13px;line-height:1.35;margin:6px 2px 0;color:var(--ink)}
+.ph figcaption a{display:block;color:var(--soft);font-size:11px;text-decoration:none;margin-top:2px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--line);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.go{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.4}
+#toast{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);z-index:7;border-radius:999px;padding:8px 16px;font-weight:800;display:none;white-space:nowrap}
+.maplibregl-ctrl-bottom-right{display:none}
+.maplibregl-ctrl-bottom-left{bottom:calc(84px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tabs{position:fixed;z-index:5;top:calc(54px + env(safe-area-inset-top));left:12px;border-radius:999px;padding:3px;display:flex;gap:2px;max-width:calc(100vw - 84px);overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs a{flex:none;white-space:nowrap}
+.tabs a{font-weight:800;font-size:13px;text-decoration:none;color:var(--ink);padding:6px 12px;border-radius:999px}
+.tabs a[aria-current]{background:var(--blue);color:#fff}
+#ss{white-space:nowrap;font-weight:600}
+</style>
+</head>
+<body>
+<div id="map" aria-label="3D map of the Canongate walk"></div>
+<div id="prog" class="g" role="status"><span id="pc">0/13</span><i><b id="pb"></b></i></div>
+<nav class="tabs g" aria-label="Pages"><a href="trip.html">Trip</a><a href="canongate.html" aria-current="page">Canongate</a><a href="calton.html">Calton Hill</a><a href="fri.html">Arthur's Seat</a><a href="thu.html">Thu 24</a><a href="wed.html">Wed 23</a><a href="index.html">Old Town</a><a href="tour.html">Highlands</a><a href="guide.html">Guide</a></nav>
+<div id="fab">
+<button class="ic g" id="loc" type="button" aria-pressed="false" aria-label="Follow my location"><svg viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg></button>
+<button class="ic g" id="tour" type="button" aria-pressed="false" aria-label="Flyover of the route"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button>
+<button class="ic g" id="night" type="button" aria-pressed="false" aria-label="Night mode"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+<button class="ic g" id="north" type="button" aria-label="Reset view to north"><svg viewBox="0 0 24 24"><path d="M12 3l5 16-5-4-5 4z"/></svg></button>
+</div>
+<div id="toast" class="g" role="status"></div>
+<button id="pill" class="g" type="button" aria-label="Open the story for this stop"><span id="pn">1</span><span id="pt"><b>Morocco Land</b><span>Next stop</span></span><span id="pd"><svg viewBox="0 0 24 24" id="parr"><path d="M12 3l6 15-6-3-6 3z"/></svg><span id="pdt"></span></span></button>
+<section id="sheet" class="g" aria-live="polite" aria-hidden="true">
+<div class="row"><div id="num">H</div><h2 id="title">St Mary's Street</h2><button id="close" type="button" aria-label="Close story"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p id="meta">Start and finish</p>
+<div id="body"><div id="story"></div>
+<div class="nav"><button class="btn" id="prev" type="button">Previous</button><button class="btn" id="next" type="button">Next stop</button><button class="btn" id="mark" type="button">Mark visited</button><a class="btn go" id="dir" href="#">Directions</a></div>
+</div>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
+<script>
+{const n=document.querySelector('.tabs'),a=n.querySelector('[aria-current]');n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.offsetWidth/2}
+{
+const S=[{"n": "H", "t": "St Mary's Street", "g": "Start and finish", "ll": [55.94981, -3.18392], "p": [], "s": ["Turn right out of St Mary's Street and it's downhill all the way. Allow 60 to 90 minutes with the walk back.", "It's all outside and free. The museums along here are shut today.", "It's drizzly, so take waterproofs."]}, {"n": "1", "t": "Morocco Land", "g": "On the left · look up", "ll": [55.95084, -3.1831], "r": 22, "p": [], "s": ["Look up for the small statue on the front of the building.", "The story is that a man fled Edinburgh, made his fortune in Morocco, then came home and settled here."]}, {"n": "2", "t": "Chessel's Court", "g": "On the right · go through the arch", "ll": [55.95067, -3.18254], "r": 22, "p": [], "s": ["A quiet courtyard behind an arched building.", "Deacon Brodie did his last robbery here in 1788. He was a respected councillor by day and a burglar by night, and helped inspire Jekyll and Hyde."]}, {"n": "3", "t": "Moray House", "g": "On the right · from outside", "ll": [55.95102, -3.18079], "r": 22, "p": [], "s": ["A mansion built in 1625 for a countess. Look for the pointed stone gateposts.", "It's part of the University of Edinburgh now."]}, {"n": "4", "t": "Canongate Tolbooth", "g": "On the left · from outside", "ll": [55.95141, -3.18005], "r": 22, "p": [], "s": ["The old courthouse and prison, with a big clock hanging over the street.", "The Canongate was its own town, separate from Edinburgh, until 1856."]}, {"n": "5", "t": "Bakehouse Close", "g": "On the right · walk in", "ll": [55.95133, -3.17955], "r": 22, "p": [], "s": ["The best alley down here. It was the street outside Jamie's print shop in Outlander.", "Acheson House, inside, was built in 1633. Look for the cock and trumpet over the door."]}, {"n": "6", "t": "Canongate Kirk", "g": "On the left · kirkyard", "ll": [55.9516, -3.17935], "r": 22, "p": [{"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Canongate_Kirk_-_2025-04-19.jpg/960px-Canongate_Kirk_-_2025-04-19.jpg", "src": "https://commons.wikimedia.org/wiki/File:Canongate_Kirk_-_2025-04-19.jpg", "by": "瑞丽江的河水", "l": "CC BY-SA 4.0", "c": "Canongate Kirk"}], "s": ["The church with the curved front. The economist Adam Smith is buried in its yard.", "The statue striding along the pavement outside is the poet Robert Fergusson."]}, {"n": "7", "t": "Dunbar's Close Garden", "g": "On the left · probably shut today", "ll": [55.9517, -3.17873], "r": 22, "p": [{"u": "https://upload.wikimedia.org/wikipedia/commons/4/49/Autumn_in_Dunbar%27s_Close_Garden%2C_Canongate_-_geograph.org.uk_-_2151364.jpg", "src": "https://commons.wikimedia.org/wiki/File:Autumn_in_Dunbar%27s_Close_Garden,_Canongate_-_geograph.org.uk_-_2151364.jpg", "by": "kim traynor", "l": "CC BY-SA 2.0", "c": "Dunbar's Close Garden"}], "s": ["A small walled garden in the 17th-century style, down a narrow close.", "One listing says it shuts on Christmas Day. You're walking past, so try the gate."]}, {"n": "8", "t": "White Horse Close", "g": "On the left · group photo", "ll": [55.95262, -3.1756], "r": 22, "p": [{"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/White_Horse_Close.JPG/960px-White_Horse_Close.JPG", "src": "https://commons.wikimedia.org/wiki/File:White_Horse_Close.JPG", "by": "Kim Traynor", "l": "CC BY-SA 3.0", "c": "White Horse Close"}], "s": ["A courtyard of white cottages with red roofs, dating from 1623. It's the prettiest spot on the street.", "It's named after an old coaching inn. People live here, so keep the noise down."]}, {"n": "9", "t": "Queensberry House", "g": "On the right · from outside", "ll": [55.95218, -3.1757], "r": 36, "p": [], "s": ["An old mansion that's now part of the Scottish Parliament.", "Legend says a duke's son roasted a servant boy in the kitchen here in 1707."]}, {"n": "10", "t": "The brass S letters", "g": "In the road", "ll": [55.95268, -3.1742], "r": 22, "p": [], "s": ["Three brass letters set in the road, near the palace. S is for sanctuary.", "If you owed money and crossed this line, you couldn't be arrested. It ended in 1880, when people stopped being jailed for debt."]}, {"n": "11", "t": "Palace gates", "g": "From outside", "ll": [55.95265, -3.1735], "r": 22, "p": [], "s": ["Look through the gates at the Palace of Holyroodhouse, the King's official home in Scotland."]}, {"n": "12", "t": "Queen Mary's Bath House", "g": "A minute or two north of the palace", "ll": [55.95352, -3.17421], "r": 22, "p": [], "s": ["A wonky little stone building from the 16th century.", "It's named after Mary, Queen of Scots, but nobody is sure she ever bathed in it."]}, {"n": "13", "t": "Scottish Parliament", "g": "Last stop", "ll": [55.95195, -3.17455], "r": 65, "p": [{"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Holyrood_Parliament_Edinburgh_%286096619764%29.jpg/960px-Holyrood_Parliament_Edinburgh_%286096619764%29.jpg", "src": "https://commons.wikimedia.org/wiki/File:Holyrood_Parliament_Edinburgh_(6096619764).jpg", "by": "dun_deagh", "l": "CC BY-SA 2.0", "c": "The Scottish Parliament"}, {"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/PXL_20241214_125809096_Holyrood_Park_Information_Centre_Edinburgh%2C_United_Kingdom_04.jpg/960px-PXL_20241214_125809096_Holyrood_Park_Information_Centre_Edinburgh%2C_United_Kingdom_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "src": "https://commons.wikimedia.org/wiki/File:PXL_20241214_125809096_Holyrood_Park_Information_Centre_Edinburgh,_United_Kingdom_04.jpg", "by": "Sourabh.biswas003", "l": "CC BY-SA 4.0", "c": "The pools by the park"}], "s": ["Find the quotes carved into the wall on the Canongate side.", "Then go round to the pools at the front, with Arthur's Seat behind.", "To get back, follow Holyrood Road. It's flat, and takes 10 to 15 minutes."]}];
+const route=[[55.949791, -3.183796], [55.949796, -3.183768], [55.949892, -3.183827], [55.949913, -3.183839], [55.949935, -3.183719], [55.949977, -3.183747], [55.950641, -3.184182], [55.950634, -3.184221], [55.950575, -3.184557], [55.95051, -3.184521], [55.950575, -3.184557], [55.950634, -3.184221], [55.950641, -3.184182], [55.950657, -3.18408], [55.950673, -3.183963], [55.950696, -3.183777], [55.950711, -3.183639], [55.95072, -3.183565], [55.950736, -3.18342], [55.950747, -3.183323], [55.950755, -3.183255], [55.950763, -3.183191], [55.950782, -3.183039], [55.950795, -3.182941], [55.950802, -3.182897], [55.950808, -3.182856], [55.950822, -3.182769], [55.950796, -3.182755], [55.950757, -3.182735], [55.950749, -3.18273], [55.950721, -3.182716], [55.950758, -3.182496], [55.950736, -3.182482], [55.950722, -3.182473], [55.95071, -3.182466], [55.950668, -3.182443], [55.95071, -3.182466], [55.950722, -3.182473], [55.950736, -3.182482], [55.950758, -3.182496], [55.950775, -3.182506], [55.950795, -3.182518], [55.950833, -3.182539], [55.950858, -3.182552], [55.95088, -3.182431], [55.950916, -3.182239], [55.95096, -3.18199], [55.951043, -3.181494], [55.951058, -3.181403], [55.95109, -3.181208], [55.951104, -3.181124], [55.951119, -3.181046], [55.951131, -3.180981], [55.951138, -3.180947], [55.951083, -3.18091], [55.950952, -3.180815], [55.951083, -3.18091], [55.951138, -3.180947], [55.951145, -3.180913], [55.951163, -3.180836], [55.95118, -3.180766], [55.95123, -3.180556], [55.951259, -3.180435], [55.951297, -3.180273], [55.95135, -3.180037], [55.951359, -3.179993], [55.951413, -3.180033], [55.951359, -3.179993], [55.951454, -3.179567], [55.951397, -3.179529], [55.951299, -3.179463], [55.951397, -3.179529], [55.951454, -3.179567], [55.951489, -3.179404], [55.951653, -3.179517], [55.951681, -3.179374], [55.951653, -3.179517], [55.951489, -3.179404], [55.951541, -3.179158], [55.951613, -3.178822], [55.95163, -3.178744], [55.951678, -3.178777], [55.95163, -3.178744], [55.951666, -3.178566], [55.951682, -3.178493], [55.95169, -3.178451], [55.95171, -3.178361], [55.951722, -3.178308], [55.951729, -3.178281], [55.951775, -3.178097], [55.951856, -3.177809], [55.951912, -3.177605], [55.951945, -3.177487], [55.951995, -3.177297], [55.952107, -3.176867], [55.952134, -3.176769], [55.952154, -3.176686], [55.952163, -3.176652], [55.952272, -3.176213], [55.952318, -3.176025], [55.952484, -3.175353], [55.952515, -3.175392], [55.952523, -3.175404], [55.952532, -3.175416], [55.952569, -3.175461], [55.952532, -3.175416], [55.952523, -3.175404], [55.952515, -3.175392], [55.952484, -3.175353], [55.952318, -3.176025], [55.952484, -3.175353], [55.952508, -3.175258], [55.952526, -3.17519], [55.952543, -3.17513], [55.95256, -3.175071], [55.952602, -3.174934], [55.952627, -3.174852], [55.952646, -3.174794], [55.952665, -3.174744], [55.952676, -3.174712], [55.952687, -3.174687], [55.952672, -3.174668], [55.952662, -3.174648], [55.952654, -3.174625], [55.952649, -3.1746], [55.952647, -3.174573], [55.952648, -3.174546], [55.952652, -3.17452], [55.952658, -3.174496], [55.952667, -3.174474], [55.952678, -3.174456], [55.952692, -3.17444], [55.952682, -3.174397], [55.952671, -3.174359], [55.952695, -3.174203], [55.952758, -3.173768], [55.952731, -3.173757], [55.95272, -3.173752], [55.952659, -3.173722], [55.952682, -3.173554], [55.95267, -3.173548], [55.952645, -3.173535], [55.95267, -3.173548], [55.952682, -3.173554], [55.952659, -3.173722], [55.95272, -3.173752], [55.952731, -3.173757], [55.952758, -3.173768], [55.952695, -3.174203], [55.952671, -3.174359], [55.952682, -3.174397], [55.952692, -3.17444], [55.952705, -3.174434], [55.95272, -3.17443], [55.952736, -3.174431], [55.95275, -3.174438], [55.952763, -3.174449], [55.952776, -3.174465], [55.952786, -3.174486], [55.952794, -3.174509], [55.952799, -3.174533], [55.952801, -3.174561], [55.9528, -3.174588], [55.952816, -3.174598], [55.952838, -3.174609], [55.952866, -3.17462], [55.952896, -3.174627], [55.952929, -3.174629], [55.95297, -3.17462], [55.953019, -3.1746], [55.953078, -3.174577], [55.953143, -3.174549], [55.95321, -3.174518], [55.95327, -3.174489], [55.953332, -3.174452], [55.953378, -3.174422], [55.953424, -3.17439], [55.953455, -3.174367], [55.953487, -3.174341], [55.953518, -3.174313], [55.953542, -3.174288], [55.953518, -3.174313], [55.953487, -3.174341], [55.953455, -3.174367], [55.953424, -3.17439], [55.953378, -3.174422], [55.953332, -3.174452], [55.95327, -3.174489], [55.95321, -3.174518], [55.953143, -3.174549], [55.953078, -3.174577], [55.953019, -3.1746], [55.95297, -3.17462], [55.952929, -3.174629], [55.952896, -3.174627], [55.952866, -3.17462], [55.952838, -3.174609], [55.952816, -3.174598], [55.9528, -3.174588], [55.952801, -3.174561], [55.952799, -3.174533], [55.952794, -3.174509], [55.952786, -3.174486], [55.952776, -3.174465], [55.952763, -3.174449], [55.95275, -3.174438], [55.952736, -3.174431], [55.95272, -3.17443], [55.952705, -3.174434], [55.952692, -3.17444], [55.952682, -3.174397], [55.952671, -3.174359], [55.952644, -3.174309], [55.952621, -3.17427], [55.952596, -3.174242], [55.952435, -3.174115], [55.952057, -3.173812], [55.952021, -3.173789], [55.951977, -3.173768], [55.951938, -3.173745], [55.951896, -3.17371], [55.951861, -3.173655], [55.951848, -3.173679], [55.95182, -3.173729], [55.951796, -3.173777], [55.951665, -3.174032]];
+const back=[[55.951665, -3.174032], [55.951292, -3.173858], [55.951286, -3.173915], [55.951274, -3.174013], [55.951272, -3.174048], [55.951347, -3.174132], [55.951353, -3.17477], [55.951337, -3.174944], [55.951328, -3.175126], [55.951291, -3.175217], [55.951267, -3.17528], [55.951233, -3.175371], [55.951239, -3.175407], [55.951241, -3.175448], [55.951242, -3.175505], [55.95124, -3.17555], [55.951236, -3.175601], [55.951227, -3.17565], [55.951208, -3.175708], [55.951175, -3.17579], [55.951086, -3.176013], [55.951036, -3.176103], [55.950975, -3.176169], [55.950897, -3.176356], [55.95088, -3.176394], [55.950827, -3.176521], [55.950684, -3.176875], [55.95063, -3.177012], [55.950549, -3.177215], [55.950503, -3.177331], [55.950478, -3.177398], [55.950456, -3.177452], [55.950373, -3.177674], [55.950361, -3.177709], [55.950292, -3.177911], [55.95028, -3.177945], [55.950194, -3.178195], [55.950134, -3.178368], [55.950119, -3.178412], [55.95001, -3.17873], [55.949921, -3.178986], [55.94987, -3.179135], [55.949719, -3.179593], [55.949603, -3.179935], [55.949571, -3.180025], [55.949544, -3.180108], [55.949521, -3.180186], [55.949501, -3.18025], [55.949481, -3.180332], [55.949465, -3.180408], [55.94945, -3.180516], [55.949439, -3.180622], [55.94943, -3.180718], [55.94941, -3.180995], [55.949374, -3.181403], [55.949345, -3.181744], [55.949308, -3.182215], [55.949295, -3.182367], [55.949293, -3.182391], [55.949284, -3.182491], [55.949258, -3.182812], [55.949246, -3.182939], [55.949239, -3.183041], [55.949237, -3.183101], [55.949236, -3.183153], [55.949236, -3.183229], [55.94931, -3.183303], [55.949372, -3.183348], [55.949415, -3.183378], [55.949797, -3.183629], [55.949935, -3.183719], [55.949913, -3.183839], [55.949892, -3.183827], [55.949796, -3.183768], [55.949791, -3.183796]];
+const LL=p=>[p[1],p[0]];
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let visited=get('can-visited',{}),trail=get('can-trail',[]),cur=0,here=null,follow=false,watch=null,touring=false,lastFix=null,heading=null;
+const dm=(a,b)=>{const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,q=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(q))};
+const brg=(a,b)=>{const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/r+360)%360};
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2500)};
+const hr=new Date().getHours()+new Date().getMinutes()/60;
+let night=get('otw-night',null);if(night===null)night=hr<8.7||hr>15.6;
+document.body.classList.toggle('night',night);
+const STY={day:'https://tiles.openfreemap.org/styles/liberty',night:'https://tiles.openfreemap.org/styles/dark'};
+const map=new maplibregl.Map({container:'map',style:night?STY.night:STY.day,center:[-3.1788,55.9515],zoom:15.1,pitch:55,bearing:20,maxPitch:75,attributionControl:{compact:true}});
+const pad=()=>map.setPadding({top:60,bottom:Math.round(innerHeight*.22),left:0,right:0});pad();addEventListener('resize',pad);
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+const line=c=>({type:'Feature',geometry:{type:'LineString',coordinates:c.map(LL)}});
+function layers(){
+  const st=map.getStyle();
+  st.layers.filter(l=>l.type==='fill-extrusion'||l.id==='building'||/^poi/.test(l.id)).forEach(l=>map.removeLayer(l.id));
+  const lbl=st.layers.find(l=>l.type==='symbol')?.id;
+  map.addLayer({id:'b3d',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:14,paint:{
+    'fill-extrusion-color':night?'#1d3147':['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#e8e1d4',30,'#d6cbb8',80,'#c2b49c'],
+    'fill-extrusion-height':['coalesce',['get','render_height'],10],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.92}},lbl);
+  if(!map.getSource('route'))0;
+  map.addSource('route',{type:'geojson',data:line(route)});
+  map.addSource('back',{type:'geojson',data:line(back)});
+  map.addSource('trail',{type:'geojson',data:line(trail.length>1?trail:[S[0].ll,S[0].ll])});
+  map.addLayer({id:'route-glow',type:'line',source:'route',paint:{'line-color':night?'#5aa6f0':'#ffffff','line-width':12,'line-opacity':night?.35:.9,'line-blur':night?6:0},layout:{'line-join':'round','line-cap':'round'}});
+  map.addLayer({id:'route',type:'line',source:'route',paint:{'line-color':night?'#8cc4ff':'#0b5cad','line-width':5},layout:{'line-join':'round','line-cap':'round'}});
+  map.addLayer({id:'back',type:'line',source:'back',paint:{'line-color':night?'#8cc4ff':'#0b5cad','line-width':4,'line-dasharray':[2,2],'line-opacity':.8}});
+  map.addLayer({id:'trail',type:'line',source:'trail',paint:{'line-color':'#ffb020','line-width':6,'line-opacity':.95},layout:{'line-join':'round','line-cap':'round'}});
+}
+map.on('style.load',layers);
+const els=S.map((x,i)=>{const e=document.createElement('div');e.className='stop'+(i===0?' h':'');e.textContent=x.n;e.setAttribute('role','button');e.setAttribute('aria-label',x.t);e.addEventListener('click',ev=>{ev.stopPropagation();stopTour();openIdx=i;show(i,true);openS(true)});new maplibregl.Marker({element:e}).setLngLat(LL(x.ll)).addTo(map);return e});
+const meEl=document.createElement('div');meEl.className='me';meEl.innerHTML='<b></b><i></i>';
+const me=new maplibregl.Marker({element:meEl,rotationAlignment:'map',pitchAlignment:'viewport'});
+const count=()=>{const n=S.slice(1).filter((x,i)=>visited[i+1]).length;$('pc').textContent=n+'/'+(S.length-1);$('pb').style.width=(n/(S.length-1)*100)+'%';els.forEach((e,i)=>e.classList.toggle('done',i>0&&!!visited[i]))};
+function show(i,fly){
+  cur=i;const x=S[i];
+  $('num').textContent=visited[i]&&i?'\u2713':x.n;$('num').classList.toggle('done',!!visited[i]&&i>0);
+  $('title').textContent=x.t;
+  let m=x.g;if(here){const d=Math.round(dm(here,x.ll));m+=' · '+(d<30?'you are here':d<1000?d+' m away':(d/1000).toFixed(1)+' km away')}
+  $('meta').textContent=m;
+  const st=$('story');st.textContent='';if(x.p&&x.p.length){const r=document.createElement('div');r.className='ph';x.p.forEach(q=>{const f=document.createElement('figure');const i=document.createElement('img');i.src=q.u;i.alt=q.c;i.loading='lazy';i.onerror=()=>f.remove();const c=document.createElement('figcaption');c.textContent=q.c;const a=document.createElement('a');a.href=q.src;a.target='_blank';a.rel='noopener';a.textContent='Photo: '+q.by+' · '+q.l+' · Wikimedia Commons';c.appendChild(a);f.append(i,c);r.appendChild(f)});st.appendChild(r)}x.s.forEach(p=>{const e=document.createElement('p');e.textContent=p;st.appendChild(e)});
+  $('dir').href='https://www.google.com/maps/dir/?api=1&destination='+x.ll[0]+','+x.ll[1]+'&travelmode=walking';
+  $('prev').disabled=i===0;$('next').textContent=i===S.length-1?'Back to start':'Next stop';
+  $('mark').style.display=i?'':'none';$('mark').textContent=visited[i]?'Visited \u2713':'Mark visited';
+  els.forEach((e,j)=>e.classList.toggle('cur',j===i));
+  $('body').scrollTop=0;pill();
+  if(fly&&!follow){const nx=S[Math.min(i+1,S.length-1)].ll;map.flyTo({center:LL(x.ll),zoom:17.6,pitch:62,bearing:i<S.length-1?brg(x.ll,nx):map.getBearing(),duration:1800,essential:true})}
+  count();
+}
+$('prev').addEventListener('click',()=>{openIdx=Math.max(0,cur-1);show(openIdx,true)});
+$('next').addEventListener('click',()=>{openIdx=cur===S.length-1?0:cur+1;show(openIdx,true)});
+$('mark').addEventListener('click',()=>{visited[cur]=!visited[cur];put('can-visited',visited);show(cur,false)});
+const openS=o=>{$('sheet').classList.toggle('open',o);$('sheet').setAttribute('aria-hidden',!o);$('pill').style.visibility=o?'hidden':'visible'};
+$('pill').addEventListener('click',()=>{show(target(),false);openS(true)});
+$('close').addEventListener('click',()=>openS(false));
+map.on('click',()=>openS(false));
+$('north').addEventListener('click',()=>{follow=false;$('loc').classList.remove('on');map.easeTo({bearing:0,pitch:45,duration:700})});
+function target(){for(let i=1;i<S.length;i++)if(!visited[i])return i;return 0}
+function pill(){const i=openIdx??target();const x=S[i];$('pn').textContent=x.n;$('pn').classList.toggle('done',!!visited[i]&&i>0);
+  $('pt').firstChild.textContent=x.t;$('pt').lastChild.textContent=i===target()?(i?'Next stop':'Back to the hotel'):'Selected stop';
+  if(here){const d=Math.round(dm(here,x.ll));$('pdt').textContent=d<30?'Here':d<1000?d+' m':(d/1000).toFixed(1)+' km';$('parr').style.display='';$('parr').style.transform='rotate('+((brg(here,x.ll)-map.getBearing()+360)%360)+'deg)'}else{$('pdt').textContent='';$('parr').style.display='none'}}
+let openIdx=null;
+map.on('rotate',()=>pill());
+$('night').addEventListener('click',()=>{night=!night;put('otw-night',night);document.body.classList.toggle('night',night);$('night').classList.toggle('on',night);$('night').setAttribute('aria-pressed',night);map.setStyle(night?STY.night:STY.day,{diff:false})});
+$('night').classList.toggle('on',night);$('night').setAttribute('aria-pressed',night);
+let tt=null;
+function stopTour(){touring=false;clearTimeout(tt);$('tour').classList.remove('on');$('tour').setAttribute('aria-pressed','false')}
+$('tour').addEventListener('click',()=>{
+  if(touring){stopTour();return}
+  touring=true;follow=false;$('loc').classList.remove('on');openS(false);$('tour').classList.add('on');$('tour').setAttribute('aria-pressed','true');
+  let i=0;const step=()=>{if(!touring)return;openIdx=i;show(i,true);toast(S[i].n+'. '+S[i].t);i++;if(i<S.length)tt=setTimeout(step,4200);else stopTour()};step();
+});
+map.on('dragstart',()=>{if(follow){follow=false;$('loc').classList.remove('on');toast('Tap the target to recentre')} if(touring)stopTour()});
+function fix(p){
+  const pt=[p.coords.latitude,p.coords.longitude];
+  if(lastFix&&dm(lastFix,pt)>4)heading=brg(lastFix,pt);
+  if(p.coords.heading!=null&&!isNaN(p.coords.heading)&&p.coords.speed>0.5)heading=p.coords.heading;
+  if(!lastFix||dm(lastFix,pt)>4)lastFix=pt;
+  here=pt;
+  me.setLngLat(LL(pt)).addTo(map);
+  if(heading!=null){meEl.classList.add('dir');me.setRotation(heading)}
+  if(!trail.length||dm(trail[trail.length-1],pt)>5){trail.push(pt);if(trail.length>2000)trail.shift();put('can-trail',trail);const s=map.getSource('trail');if(s&&trail.length>1)s.setData(line(trail))}
+  if(follow)map.easeTo({center:LL(pt),bearing:heading??map.getBearing(),pitch:62,zoom:Math.max(map.getZoom(),17.4),duration:900});
+  let best=-1,bd=1e9;S.forEach((x,i)=>{if(x.after&&!visited[x.after])return;const d=dm(pt,x.ll);if(d<bd){bd=d;best=i}});
+  if(best>0&&bd<(S[best].r||30)&&!visited[best]){visited[best]=true;put('can-visited',visited);toast('Reached: '+S[best].t);if(navigator.vibrate)navigator.vibrate(120);openIdx=best;show(best,false);openS(true);setTimeout(()=>{openIdx=null;pill()},60000)}
+  pill();
+}
+function startGPS(){
+  if(!navigator.geolocation){toast('No GPS on this device');return}
+  if(watch!==null)return;
+  watch=navigator.geolocation.watchPosition(p=>{const first=!here;fix(p);if(first){follow=true;$('loc').classList.add('on');$('loc').setAttribute('aria-pressed','true');map.easeTo({center:LL(here),zoom:17.4,pitch:62,duration:1200})}},
+  e=>{toast(e.code===1?'Location blocked: allow it in Settings':'Looking for GPS signal…');if(e.code===1){navigator.geolocation.clearWatch(watch);watch=null;follow=false;$('loc').classList.remove('on')}},{enableHighAccuracy:true,maximumAge:3000,timeout:30000});
+}
+$('loc').addEventListener('click',()=>{stopTour();if(watch===null){startGPS();return}follow=!follow||!$('loc').classList.contains('on');$('loc').classList.toggle('on',follow);$('loc').setAttribute('aria-pressed',follow);if(follow&&here)map.easeTo({center:LL(here),zoom:17.4,pitch:62,bearing:heading??map.getBearing(),duration:800})});
+startGPS();
+show(0,false);pill();
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let re=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!re){re=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})}
+}
+</script>
+</body>
+</html>
